@@ -99,4 +99,16 @@ class CalculatorTest {
     void percentOfZeroDenominatorReturnsZero() {
         assertEquals(0.0, calc.percentOf(5, 0), 0.0001);
     }
+
+    @Test
+    @DisplayName("percentOf: тоологч сөрөг")
+    void percentOfNegativeNumerator() {
+        assertEquals(-50.0, calc.percentOf(-1, 2), 0.0001);
+    }
+
+    @Test
+    @DisplayName("percentOf: хуваагч сөрөг")
+    void percentOfNegativeDenominator() {
+        assertEquals(-50.0, calc.percentOf(1, -2), 0.0001);
+    }
 }
