@@ -28,19 +28,43 @@ OS name: "mac os x", version: "26.1", arch: "aarch64", family: "mac"
 | Review thread заавал resolve хийх | Үгүй |
 | Зөвшөөрөх merge арга | merge, squash, rebase |
 
-Шууд push татгалзагдсан нотолгоо: `results/direct-push-rejected.txt`
+`main` руу шууд push хийхэд татгалзсан (`results/direct-push-rejected.txt`):
 
-## 3. Code review-ийн олдвор (PR #3)
+```text
+remote: error: GH013: Repository rule violations found for refs/heads/main.
+remote: - Required status check "build" is expected.
+remote: - Changes must be made through a pull request.
+ ! [remote rejected] main -> main (push declined due to repository rule violations)
+```
 
-| № | Ангилал | Байршил | Олдвор | Шийдвэр |
+Bypass list хоосон. Эхэндээ ruleset-д target branch тохируулаагүй байсан тул `aea7489`, `87f17f9` commit-ууд `main` руу шууд орсон. Үүнийг force push хийлгүй [PR #1](https://github.com/lukuni/F.CSA313_lab_15/pull/1)-ээр зассан.
+
+GitHub-ийн дугаарлалт лабынхаас нэгээр зөрнө:
+
+| Лаб | GitHub | Агуулга |
+|---|---|---|
+| PR #1 | [#2](https://github.com/lukuni/F.CSA313_lab_15/pull/2) | `multiply`, `divide` |
+| PR #2 | [#3](https://github.com/lukuni/F.CSA313_lab_15/pull/3) | `percentOf`, улаан CI |
+
+## 3. Code review-ийн олдвор
+
+Ганцаараа хийсэн хувилбар: өөрийн PR-аа checklist-ийн дагуу шалгаж, AI туслахаар нэмэлт review хийлгэсэн.
+
+| № | PR | Олдвор | Checklist-ийн чиглэл | Авторын хариу |
 |---|---|---|---|---|
-| 1 | Correctness | `Calculator.java:39` | `b == 0` үед 0 буцаах нь зөв үү? `divide` шиг exception шидэх нь илүү тууштай биш үү? | **Няцаасан.** 0 буцаах нь даалгаврын заасан зан төлөв. Энэ шийдвэрийг `percentOfZeroDenominatorReturnsZero` тест баримтжуулсан. |
-| 2 | Tests/BVA | `Calculator.java:41` | `a` эсвэл `b` сөрөг үеийн тест байхгүй. | **Зассан.** `percentOfNegativeNumerator`, `percentOfNegativeDenominator` тест нэмсэн. |
+| 1 | #2 | `multiply(Integer.MAX_VALUE, 2)` int overflow болох ч тест байхгүй (`Calculator.java:22`) | Correctness | **Зассан.** Overflow-г баримтласан тест нэмсэн. |
+| 2 | #2 | `divide(Integer.MIN_VALUE, -1)` overflow болох ч тест байхгүй (`Calculator.java:34`) | Correctness | **Зассан.** Энэ тохиолдлыг баримтласан тест нэмсэн. |
+| 3 | #3 | `b == 0` үед 0 буцаах нь зөв үү, `divide` шиг exception шидэх нь тууштай биш үү (`Calculator.java:39`) | Correctness | **Няцаасан.** 0 буцаах нь даалгаврын заасан зан төлөв. `percentOfZeroDenominatorReturnsZero` тест баримтжуулсан. |
+| 4 | #3 | `a` эсвэл `b` сөрөг үеийн тест байхгүй (`Calculator.java:41`) | Tests/BVA | **Зассан.** `percentOfNegativeNumerator`, `percentOfNegativeDenominator` тест нэмсэн. |
+
+### AI review (`review-ai.md`)
+
+AI туслах PR #2 дээр 6 мөр гаргасны 5 нь үйлдэл шаардсан олдвор байсан. Тэдгээрийн 2-ыг (`divide` overflow, хуучирсан Javadoc) хүлээн авч, 3-ыг (exception-ий мессеж шалгах, `ArithmeticException`, оролтын шалгалт) няцаасан. Худал дохио 3/5 буюу 60% болсон нь Лекц 15-ын ~25%-иас өндөр боловч цөөн олдвор дээрх тооцоо юм. `divide` overflow-г би болон AI хоёул олсон, харин `multiply` overflow миний review-д, хуучирсан Javadoc AI-ийн review-д гарсан.
 
 ## 4. CI түүх: улаан → улаан → ногоон
 
 PR: https://github.com/lukuni/F.CSA313_lab_15/pull/3
-(Лабын хоёр дахь PR тул үр дүнгийн файлууд `pr2-*` нэртэй.)
+(Лабын PR #2 тул үр дүнгийн файлууд `pr2-*` нэртэй.)
 
 | Commit | `build` | Тайлбар |
 |---|---|---|
@@ -69,10 +93,10 @@ PR: https://github.com/lukuni/F.CSA313_lab_15/pull/3
 [WARNING] Rule violated for bundle lab15-review-ci: lines covered ratio is 0.70, but expected minimum is 0.80
 ```
 
-## 5. Maven lifecycle
+## 5. Яагаад эхний логт JaCoCo гараагүй вэ (Maven lifecycle)
 
-Maven-ийн default lifecycle нь дараалсан phase-уудтай: `validate` → `compile` → `test` → `package` → `verify` → `install` → `deploy`. Аль нэг phase-ийг дуудахад түүний өмнөх бүх phase ажиллана. Иймээс `mvn verify` нь кодыг compile хийж, тест ажиллуулж, package хийсний дараа чанарын шалгалтуудыг гүйцэтгэнэ. Аль нэг шалгалт амжилтгүй болбол build зогсож, CI улаан болно. Энэ лабд эхлээд Checkstyle, дараа нь JaCoCo-ийн coverage шалгалт build-ийг зогсоосон.
+Maven-ийн default lifecycle дараалсан phase-уудтай: `validate` → `compile` → `test` → `package` → `verify` → `install` → `deploy`. `mvn verify` нь `verify` хүртэлх phase-уудыг дарааллаар нь ажиллуулдаг бөгөөд аль нэг нь унавал build зогсоно. Энэ төсөлд Checkstyle `validate` phase дээр ажилладаг тул эхний commit дээр build тэндээ зогсож, тест болон JaCoCo огт ажиллаагүй. Style зассаны дараа build цааш явж, coverage шалгалт дээр унасан.
 
 ## 6. Дүгнэлт
 
-Энэ лабаар `main` салбарыг ruleset-ээр хамгаалж, өөрчлөлтийг зөвхөн pull request болон CI-ийн шалгалтаар оруулах урсгалыг туршсан. CI эхний удаад method-ийн нэр, хаалт, хоосон зайн зөрчлийг Checkstyle-аар барьсан. Style зассаны дараа line coverage 0.70 байсан тул шаардлагатай 0.80-д хүрэхгүй гэж дахин унасан. Review дээр сөрөг утгын тест дутуу байгааг олж, тест нэмж зассан. Харин `b == 0` үеийн санал дээр даалгаврын заасан зан төлөвийг үндэслэн няцааж, шийдвэрийг тестээр баримтжуулсан. CI нь дүрмээр шалгаж болох алдааг автоматаар барьдаг бол review нь зан төлөвийн сонголт, дутуу тохиолдлыг хэлэлцэхэд хэрэгтэй байсан. Манай ruleset approval шаарддаггүй тул review хийсэн эсэхийг GitHub албаддаггүй нь анхаарах сул тал юм.
+PR #2 дээр CI ногоон байсан ч review-гээр `multiply`, `divide`-ийн overflow-г баримтлах тест дутууг олсон. PR #3 дээр сөрөг утгын тест дутууг олж зассан бол `b == 0` үеийн саналыг үндэслэлтэй няцаасан. CI харин нэршил, хаалт, хоосон зайн 6 зөрчлийг мөр, баганатай нь барьсан. Мөн line coverage 0.70 нь шаардлагатай 0.80-д хүрээгүйг хэмжиж, merge-ийг хаасан. CI дүрмээр шалгаж болох зүйлийг тогтмол шалгадаг бол review нь зан төлөвийн сонголтыг асуудаг тул хоёр нь бие биеэ нөхдөг. PR бүр жижиг, нэг зорилготой, CI хэдхэн арван секундэд хариу өгдөг байсан тул алдааг олж засах эргэлт түргэн байсан. Энэ PR, review, CI-ийн процессыг би курсын төслүүддээ хэрэглэх нь зүйтэй гэж үзэж байна. Хамтрагчтай ажиллах үедээ шаардах approval-ыг 1 болгож, review-г заавал хийдэг болгоно.
