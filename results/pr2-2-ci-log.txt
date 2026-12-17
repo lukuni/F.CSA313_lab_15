@@ -1,0 +1,2 @@
+build	Build, style check, test, coverage	2026-12-17T09:13:00.9793110Z [INFO] You have 0 Checkstyle violations.
+build	Build, style check, test, coverage	2026-12-17T09:13:03.9149546Z [WARNING] Rule violated for bundle lab15-review-ci: lines covered ratio is 0.70, but expected minimum is 0.80
