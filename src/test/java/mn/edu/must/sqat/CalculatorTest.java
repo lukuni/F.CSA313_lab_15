@@ -75,4 +75,16 @@ class CalculatorTest {
     void divideByZeroThrows() {
         assertThrows(IllegalArgumentException.class, () -> calc.divide(5, 0));
     }
+
+    @Test
+    @DisplayName("multiply: Integer.MAX_VALUE * 2 overflow болно")
+    void multiplyMaxValueOverflows() {
+        assertEquals(-2, calc.multiply(Integer.MAX_VALUE, 2));
+    }
+
+    @Test
+    @DisplayName("divide: Integer.MIN_VALUE / -1 overflow болно")
+    void divideMinValueByMinusOneOverflows() {
+        assertEquals(Integer.MIN_VALUE, calc.divide(Integer.MIN_VALUE, -1));
+    }
 }
